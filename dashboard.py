@@ -4,6 +4,7 @@ Run: streamlit run dashboard.py
 """
 
 import json
+import os
 import time
 from pathlib import Path
 from datetime import datetime
@@ -12,12 +13,15 @@ import requests
 import streamlit as st
 import pandas as pd
 import altair as alt
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
 API_URL = "https://discordia.ai/api"
-API_KEY = "ma_9f7f102690aaf89999b84cb0f431ef6b"
+API_KEY = os.environ.get("DISCORDIA_API_KEY", "")
 HEADERS = {"X-API-Key": API_KEY}
 STRATEGY_LOG = Path(__file__).parent / "strategy_log.jsonl"
 STRATEGY_PARAMS = Path(__file__).parent / "strategy_params.json"

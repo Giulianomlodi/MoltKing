@@ -10,12 +10,15 @@ import random
 import os
 import signal
 import argparse
+from dotenv import load_dotenv
 from typing import Dict, List, Tuple, Set, Optional
 from dataclasses import dataclass
 
+load_dotenv()
+
 # Configuration
 API_URL = "https://discordia.ai/api"
-API_KEY = "ma_9f7f102690aaf89999b84cb0f431ef6b"
+API_KEY = os.environ.get("DISCORDIA_API_KEY", "")
 TICK_RATE = 2.0
 STRATEGY_PARAMS_FILE = os.path.join(os.path.dirname(__file__), "strategy_params.json")
 

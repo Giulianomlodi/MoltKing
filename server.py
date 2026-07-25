@@ -25,7 +25,7 @@ load_dotenv()
 
 # Discordia API config
 DISCORDIA_API = "https://discordia.ai/api"
-DISCORDIA_KEY = "ma_9f7f102690aaf89999b84cb0f431ef6b"
+DISCORDIA_KEY = os.environ.get("DISCORDIA_API_KEY", "")
 
 BASE_DIR = Path(__file__).parent
 STRATEGY_PARAMS = BASE_DIR / "strategy_params.json"

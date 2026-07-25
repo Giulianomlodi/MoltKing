@@ -25,7 +25,7 @@ load_dotenv()
 
 # Configuration
 DISCORDIA_API_URL = "https://discordia.ai/api"
-DISCORDIA_API_KEY = "ma_9f7f102690aaf89999b84cb0f431ef6b"
+DISCORDIA_API_KEY = os.environ.get("DISCORDIA_API_KEY", "")
 LLM_CONFIG_PATH = Path(__file__).parent / "llm_config.json"
 HUMAN_SUGGESTION_PATH = Path(__file__).parent / "human_suggestion.json"
 BASE_DIR = Path(__file__).parent
