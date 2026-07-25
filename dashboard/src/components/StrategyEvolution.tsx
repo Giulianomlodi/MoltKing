@@ -9,25 +9,37 @@ interface StrategyEvolutionProps {
   logs: LogEntry[]
 }
 
+interface ParameterPoint {
+  idx: number
+  tick: number
+  worker_cap?: number
+  soldier_cap?: number
+  tower_cap?: number
+}
+
+function numberRecommendation(
+  value: unknown,
+  fallback: number | undefined,
+): number | undefined {
+  return typeof value === "number" ? value : fallback
+}
+
 export default function StrategyEvolution({ logs }: StrategyEvolutionProps) {
   // Logs come newest-first, reverse for charts
   const chronological = [...logs].reverse()
 
-  let lastRecs: Record<string, any> = {}
-
-  const paramData = chronological.map((e, i) => {
+  const paramData = chronological.reduce<ParameterPoint[]>((points, e, i) => {
+    const previous = points.at(-1)
     const recs = e.analysis.recommendations
-    if (recs && Object.keys(recs).length > 0) {
-      lastRecs = { ...recs }
-    }
-    return {
+    const point = {
       idx: i,
       tick: e.state.tick,
-      worker_cap: lastRecs.worker_cap as number | undefined,
-      soldier_cap: lastRecs.soldier_cap as number | undefined,
-      tower_cap: lastRecs.tower_cap as number | undefined,
+      worker_cap: numberRecommendation(recs?.worker_cap, previous?.worker_cap),
+      soldier_cap: numberRecommendation(recs?.soldier_cap, previous?.soldier_cap),
+      tower_cap: numberRecommendation(recs?.tower_cap, previous?.tower_cap),
     }
-  })
+    return [...points, point]
+  }, [])
 
   const unitData = chronological.map((e, i) => ({
     idx: i,
@@ -44,19 +56,22 @@ export default function StrategyEvolution({ logs }: StrategyEvolutionProps) {
     sourceEnergy: Math.round((e.state.economy?.total_source_energy ?? 0) / 100),
   }))
 
-  // Also reset for modeData
-  let lastMode = "balanced"
-  const modeData = chronological.map((e, i) => {
-    const mode = e.analysis.recommendations?.priority_mode as string
-    if (mode) {
-      lastMode = mode
-    }
-    return {
+  const modeData = chronological.reduce<Array<{
+    idx: number
+    tick: number
+    mode: string
+  }>>((points, e, i) => {
+    const recommendation = e.analysis.recommendations?.priority_mode
+    const mode = typeof recommendation === "string"
+      ? recommendation
+      : points.at(-1)?.mode ?? "balanced"
+    const point = {
       idx: i,
       tick: e.state.tick,
-      mode: lastMode,
+      mode,
     }
-  })
+    return [...points, point]
+  }, [])
 
   const tickFormatter = (idx: number) => {
     const d = paramData[idx]
